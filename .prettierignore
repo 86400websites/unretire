@@ -19,3 +19,17 @@ qa-evidence/
 # Local Claude Code approval file (written by the tool in its own style; ignored by the user's global git ignore,
 # which Prettier does not read). Never committed; excluded so the local check stays meaningful. — S2.2, 2026-08-27
 .claude/settings.local.json
+
+# The webinar system, copied from Bouncing Forward: never edited here (S6.3)
+src/app/conversation
+src/app/api/conversation
+src/app/report
+src/lib/webinar-campaign
+src/components/webinar
+docs/content/webinar-emails
+docs/WEBINAR-SYSTEM-COPY-GUIDE.md
+scripts/generate-email-templates.mjs
+supabase/sql/003_webinar_report.up.sql
+supabase/sql/003_webinar_report.down.sql
+supabase/sql/004_webinar_manager.up.sql
+supabase/sql/004_webinar_manager.down.sql

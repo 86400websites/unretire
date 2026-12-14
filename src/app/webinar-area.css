@@ -1,0 +1,42 @@
+/*
+ * Styles for the copied webinar pages (/conversation and /report).
+ * globals.css has an unlayered `* { margin: 0; padding: 0 }`, which beats
+ * Tailwind's spacing classes. Here the same classes are made once more inside
+ * .webinar-area, so they win there. No other page uses the names defined here.
+ */
+@import "tailwindcss/theme.css" layer(theme) theme(reference);
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #1b1b1b;
+  --color-card: #ffffff;
+  --color-primary: #232f3f;
+  --color-primary-foreground: #ffffff;
+  --color-muted: #fbf5f2;
+  --color-muted-foreground: #595959;
+  --color-border: #e5ddd8;
+  --color-input: #8a8079;
+  --color-ring: #b14e0c;
+  --color-destructive: #b42318;
+  --color-destructive-foreground: #ffffff;
+  --color-brand-primary-hover: #1a2430;
+  --color-brand-accent: #d05d11;
+  --color-brand-accent-text: #a8480a;
+}
+@theme inline {
+  --font-display: var(--font-libre-baskerville), Georgia, serif;
+}
+
+@source "./conversation";
+@source "./report";
+@source "../components/webinar";
+@source "../lib/webinar-campaign";
+
+.webinar-area {
+  @tailwind utilities source(none);
+}
+
+/* unretire.css makes headings dark; on the dark band they follow the band. */
+.webinar-area .bg-primary :is(h1, h2, h3, h4) {
+  color: inherit;
+}

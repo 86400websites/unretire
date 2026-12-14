@@ -1,0 +1,21 @@
+# Database change 0006 — webinar report (copied webinar system)
+
+Sprint **S6.3** (`docs/sprint-prompts/S6.3-webinar-system.md`, step 5).
+
+| Field | Value |
+|---|---|
+| Files | `supabase/migrations/0006_webinar_report.sql` and `.down.sql` — byte for byte Bouncing Forward's `003_webinar_report` at `00823a6` (also kept in `supabase/sql/`) |
+| Projects | `unretire-test` (`dtdadtggahjsrmevwvbu`) first, then `unretire-prod` (`hcjivvlwxltyiycfbttc`) by the owner, by hand |
+| Change class | **Additive.** One sequence, two tables (`webinar_report_visits`, `webinar_report_people`), five functions. No existing object is touched; nothing is dropped |
+| What is stored | Campaign id, platform key, times, and one scrambled code per person. Never a name, an email address, an IP address or a device detail |
+| Access | RLS on with no policy. `anon` and `authenticated` hold no right on any object. Functions are `SECURITY INVOKER`, `search_path` pinned to `''`, executable by `service_role` only |
+| Runs once | One transaction. A second run fails on the existing objects and changes nothing |
+| Rollback | Roll the app back; the tables may stay. The down file **deletes every count** and is never run on a real project |
+| The tables of 0005 | Not used by any code since S6.3. They stay; dropping them is a later change of its own |
+
+## Applied and verified
+
+| Environment | Date | Applied by | Verified how |
+|---|---|---|---|
+| TEST | _waiting: `unretire-test` was paused on 2026-12-14 (its host name does not resolve)_ | builder, `supabase-test` tools (the owner's yes of 2026-12-14, Gate 0 item 8) | |
+| PROD | | the owner, SQL Editor | builder, read-only tool, after the owner has run it (owner, 2026-12-14) |

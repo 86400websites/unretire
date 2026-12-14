@@ -17,3 +17,7 @@ file in this folder.
   `unretire-test` only. They were never applied to Production because Production is where they came from.
 - `src/app/account/_book/book_downloads.sql` predates this folder and is left untouched as history; `0002` is the
   canonical copy from S2.5 on.
+- **`supabase/sql/` is not this folder.** It holds the copied webinar system's own database files, kept only so that
+  Bouncing Forward's copy tool can compare them (S6.3). Nothing is ever run from there. Its `003` and `004` have
+  nothing to do with `0003` and `0004` here: the files to run are `0006_webinar_report` (its 003) and
+  `0007_webinar_manager` (its 004), byte for byte the same.

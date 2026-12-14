@@ -103,10 +103,26 @@ const securityHeaders = [
   },
 ];
 
+/**
+ * The webinar manager's private email preview (S6.3), and no other page: the
+ * owner's own emails show pictures kept in Mailchimp and use Google Fonts.
+ */
+const emailPreviewCsp = csp
+  .replace("img-src 'self'", "img-src 'self' https://mcusercontent.com")
+  .replace("style-src 'self'", "style-src 'self' https://fonts.googleapis.com")
+  .replace("font-src 'self'", "font-src 'self' https://fonts.gstatic.com");
+
 const nextConfig: NextConfig = {
   async headers() {
     // Catch-all rule, as §6 requires.
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // After the catch-all: for the same header, the last match is sent.
+      {
+        source: "/report/webinar/preview",
+        headers: [{ key: "Content-Security-Policy", value: emailPreviewCsp }],
+      },
+    ];
   },
   async redirects() {
     // The webinar page retired in S6.3. Temporary (307), so browsers do not
