@@ -968,14 +968,14 @@ never into a chat or a document.
 
 **Ready since 2026-12-14:** the independent review says APPROVE.
 
-- [ ] **11B.1 The live database.** Supabase → project **unretire-prod** (not unretire-test) → **SQL Editor**. Open
+- [x] *(Done 2026-12-14.)* **11B.1 The live database.** Supabase → project **unretire-prod** (not unretire-test) → **SQL Editor**. Open
       [the two files](https://github.com/86400websites/unretire/tree/claude/s6.3-webinar-system/supabase/migrations) on
       GitHub. Copy the whole of `0006_webinar_report.sql`, paste it, press **Run**. Then do the same with
       `0007_webinar_manager.sql`. Run each one once.
       - If Supabase warns that the query can delete something, run it anyway. The file only describes a later reset.
       - If it says "already exists", stop and tell me. Nothing was changed.
       - Never run a file that ends in `.down.sql`.
-- [ ] **11B.2** Tell me "database done". I check it, reading only.
+- [x] *(Done 2026-12-14: checked, all correct.)* **11B.2** Tell me "database done". I check it, reading only.
 - [ ] **11B.3 Vercel** → project **unretire** → **Settings** → **Environment Variables**. Add these seven, each for
       **Production only**:
 
