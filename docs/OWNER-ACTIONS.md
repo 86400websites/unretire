@@ -960,11 +960,13 @@ never into a chat or a document.
 - [x] *(Done 2026-12-14. Your words: "i have removed all the old campaigns".)* **11A.2 Stop the old webinar emails.** Mailchimp → **Campaigns** → filter **Scheduled**: pause everything named
       `conv1-…` and everything for the November webinar. If they are still on, the last one goes out on
       **17 December at 09:00**.
-- [ ] **11A.3** Mailchimp → **Automations**: pause `conv1-01`, `conv1-02` and the one that starts on the tag
+- [x] *(Done 2026-12-14. Your words: "i paused the old automations in mailchimp".)* **11A.3** Mailchimp → **Automations**: pause `conv1-01`, `conv1-02` and the one that starts on the tag
       `webinar-nov4-1900`, if it is there. Delete nothing.
 - [ ] **11A.4** If you want to keep the old numbers, take a screenshot of `/report`.
 
 ### 11B — When I say "ready to merge" · 30 minutes · in this order
+
+**Ready since 2026-12-14:** the independent review says APPROVE.
 
 - [ ] **11B.1 The live database.** Supabase → project **unretire-prod** (not unretire-test) → **SQL Editor**. Open
       [the two files](https://github.com/86400websites/unretire/tree/claude/s6.3-webinar-system/supabase/migrations) on
@@ -995,9 +997,11 @@ never into a chat or a document.
 
 - [ ] **11C.1** We talk about Mailchimp first: which people get which emails, and whether someone who had unsubscribed is
       subscribed again when they save a seat (D-71).
-- [ ] **11C.2** Do the trial webinar with yourself: part E of `docs/WEBINAR-SYSTEM-COPY-GUIDE.md`. Part D4 has the Zoom
+- [ ] **11C.2** Ask me to fix the one thing the review found: if a Vercel value is missing, the sign-up page shows a form that
+      cannot work (Known issue 75). I fix it in Bouncing Forward first, then copy it here.
+- [ ] **11C.3** Do the trial webinar with yourself: part E of `docs/WEBINAR-SYSTEM-COPY-GUIDE.md`. Part D4 has the Zoom
       settings. It is the first proof of the emails, so tell nobody about it.
-- [ ] **11C.3** Tidy up when the new system has worked for a week. Vercel: the old `WEBINAR_…` values, `REPORT_PASSWORD` and
+- [ ] **11C.4** Tidy up when the new system has worked for a week. Vercel: the old `WEBINAR_…` values, `REPORT_PASSWORD` and
       `REPORT_SECRET`. GitHub secrets: `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID` and `E2E_REPORT_PASSWORD`. **Keep**
       `MAILCHIMP_API_KEY` and `MAILCHIMP_LIST_ID` in Vercel: the newsletter needs them.
 
