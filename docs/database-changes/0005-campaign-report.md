@@ -2,6 +2,8 @@
 
 Filled from `docs/templates/SUPABASE-CHANGE-TEMPLATE.md`. Sprint **S6.2** (`docs/sprint-prompts/S6.2-webinar-report.md`, step 4).
 
+> **Since S6.3 (2026-12-14) no code uses these tables.** They stay in both databases until a later change drops them. Never run the down file on Production.
+
 ## Change
 
 | Field | Value |
