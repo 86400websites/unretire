@@ -1,6 +1,6 @@
 import { test, expect } from "../fixtures";
 import { validateSubscribePayload } from "../../../src/lib/forms/subscribe-payload";
-import { CAMPAIGN } from "../../../src/lib/webinar/config";
+import { BUYER_TAG, RETIRED_FLOW_TAGS } from "../../../src/lib/mailchimp/tags";
 
 /**
  * Sprint S4.5c — the red→green proof for pre-launch review Finding 7 (Blocking)
@@ -266,24 +266,40 @@ test.describe("PR-009 — nobody can give themselves a webinar or buyer tag", ()
     }
   });
 
-  test("PR-009 every tag the campaign defines is one of the refused ones", () => {
-    // A fourth campaign tag added later must be reserved in the same change;
-    // this is the line that says so.
-    expect(Object.values(CAMPAIGN.tags).sort()).toEqual([...RESERVED].sort());
-    for (const tag of Object.values(CAMPAIGN.tags)) {
+  test("PR-009 every tag in the tags file is one of the refused ones", () => {
+    expect([BUYER_TAG, ...RETIRED_FLOW_TAGS].sort()).toEqual(
+      [...RESERVED].sort(),
+    );
+  });
+
+  test("PR-009 no tag of the webinar system can be named, whatever its capitals", () => {
+    // The webinar system makes a new tag for every webinar, so the refusal is
+    // by how the name starts. The first is the standing one.
+    for (const tag of [
+      "webinar",
+      "WEBINAR",
+      "webinar-2027-03-10-0800",
+      "Webinar-2027-03-10-no-offer",
+      "webinar-nov4-1900",
+    ]) {
       expect(
-        validateSubscribePayload({ email: "reader@example.com", tag }).ok,
-        `campaign tag "${tag}" must be refused`,
-      ).toBe(false);
+        validateSubscribePayload({ email: "reader@example.com", tag }),
+        `tag "${tag}" must be refused`,
+      ).toEqual({ ok: false, error: "Invalid request" });
     }
   });
 
   test("PR-009 the tags the site really sends, and near misses, still pass", () => {
-    // The counterweight: a refusal that matched by prefix or by substring
-    // would pass everything above and silently break a real capture form.
+    // The counterweight: a refusal that matched too much would pass everything
+    // above and silently break a real capture form. "premium" is here because
+    // S6.3 left it as it was (Known issue 62, the owner's answer 6).
     for (const tag of [
       "starter-plan",
       "wheel-of-life",
+      "toolkit",
+      "premium",
+      "xwebinar",
+      "my-webinar",
       "conv1",
       "conv1-registered-2",
       "xconv1-toolkit",

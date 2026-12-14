@@ -1,7 +1,9 @@
 import crypto from "crypto";
 
 /**
- * The Mailchimp calls the webinar funnel makes — Sprint S6.1.
+ * Mailchimp calls — written for the S6.1 webinar funnel. Since that funnel was
+ * retired (S6.3), only the Stripe webhook uses this file (addTags). The copied
+ * webinar system in src/lib/webinar-campaign has its own calls.
  *
  * Server-side only: it reads MAILCHIMP_API_KEY. It deliberately does NOT
  * import "server-only" — that package is not a dependency of this project and
@@ -36,8 +38,8 @@ import crypto from "crypto";
  *
  *   • `fetch` IS LOOKED UP ON globalThis AT CALL TIME, so a spec can replace
  *     it and assert every branch without a request ever leaving the machine
- *     (tests/e2e/webinar/mailchimp-client.spec.ts). One live audience serves
- *     every environment (D-22); a spec that reached it would write to it.
+ *     (tests/e2e/integrations/mailchimp-client.spec.ts). One live audience
+ *     serves every environment (D-22); a spec that reached it would write to it.
  *
  * The configuration is read lazily, inside each call, so a build or an
  * environment without these values does not crash on import.

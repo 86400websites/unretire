@@ -1,4 +1,4 @@
-import { CAMPAIGN } from "@/lib/webinar/config";
+import { BUYER_TAG, RETIRED_FLOW_TAGS } from "@/lib/mailchimp/tags";
 
 /**
  * Validation for the public newsletter/e-mail-capture endpoint.
@@ -60,26 +60,30 @@ const MAX_MERGE_VALUE = 100;
 const TAG = /^[A-Za-z0-9_-]{1,40}$/;
 
 /**
- * Sprint S6.1 — tags that only the SERVER may apply.
+ * Tags that only the SERVER may apply (Sprint S6.1; the webinar ones replaced
+ * in S6.3).
  *
  * The shape check above lets an anonymous caller name any well-formed tag, and
- * these three decide who receives which webinar e-mail: the first two start
- * the flows that send the join link and the Toolkit, and the third marks a
- * buyer so the sales e-mails skip them. A stranger who could apply them here
- * could put any address into a flow, or take one out of the sales e-mails,
- * without registering or paying. They are applied by POST /api/conversation
- * and by the Stripe webhook, and by nothing else.
+ * these decide who receives which webinar e-mail. Every tag of the webinar
+ * system starts with "webinar": one starts the e-mails of a webinar, others
+ * keep people out of some of them. The buyer tag keeps buyers out of the sales
+ * e-mails. A stranger who could apply them here could put any address into a
+ * webinar's e-mails, or take one out of the sales e-mails, without registering
+ * or paying. They are applied by POST /api/conversation, by the webinar
+ * manager and by the Stripe webhook, and by nothing else.
  *
  * Compared without regard to case: a tag is refused here whatever its
  * capitals, so the refusal does not depend on how Mailchimp matches names.
  */
 const RESERVED_TAGS: ReadonlySet<string> = new Set(
-  [
-    CAMPAIGN.tags.registered,
-    CAMPAIGN.tags.toolkit,
-    CAMPAIGN.tags.purchased,
-  ].map((name) => name.toLowerCase()),
+  [BUYER_TAG, ...RETIRED_FLOW_TAGS].map((name) => name.toLowerCase()),
 );
+const RESERVED_PREFIX = "webinar";
+
+function isReservedTag(tag: string): boolean {
+  const name = tag.toLowerCase();
+  return RESERVED_TAGS.has(name) || name.startsWith(RESERVED_PREFIX);
+}
 
 export type SubscribeRejection = { ok: false; error: string };
 export type SubscribeAccepted = {
@@ -126,7 +130,7 @@ export function validateSubscribePayload(body: unknown): SubscribeValidation {
     return { ok: false, error: "Invalid request" };
   }
   // A reserved tag gets the same answer as a malformed one — see RESERVED_TAGS.
-  if (typeof tag === "string" && RESERVED_TAGS.has(tag.toLowerCase())) {
+  if (typeof tag === "string" && isReservedTag(tag)) {
     return { ok: false, error: "Invalid request" };
   }
 

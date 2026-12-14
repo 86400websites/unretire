@@ -5,7 +5,7 @@ import { getStripe } from "@/lib/stripe/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { STRIPE_APP_ID } from "@/lib/stripe/checkout";
 import { addTags } from "@/lib/mailchimp/client";
-import { CAMPAIGN } from "@/lib/webinar/config";
+import { BUYER_TAG } from "@/lib/mailchimp/tags";
 
 export const runtime = "nodejs";
 
@@ -180,7 +180,7 @@ export async function grantFromSession(
   if (product === "course" || product === "premium") {
     try {
       await addTags(session.customer_details?.email ?? session.customer_email, [
-        CAMPAIGN.tags.purchased,
+        BUYER_TAG,
       ]);
     } catch (err) {
       console.error(
