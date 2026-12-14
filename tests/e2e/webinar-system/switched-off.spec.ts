@@ -25,11 +25,7 @@ for (const path of [
   });
 }
 
-for (const path of [
-  "/api/conversation",
-  "/api/conversation/arrival",
-  "/api/webinar",
-]) {
+for (const path of ["/api/conversation", "/api/conversation/arrival"]) {
   test(`PG-017 POST ${path} is not found`, async ({ api }) => {
     const res = await api.post(path, {
       data: { email: "not-an-email" },
@@ -38,6 +34,20 @@ for (const path of [
     expect(res.status()).toBe(404);
   });
 }
+
+test("PG-017 the old sign-up address is gone", async ({ api }) => {
+  const read = await api.get("/api/webinar", { failOnStatusCode: false });
+  expect(read.status()).toBe(404);
+
+  // Vercel answers a POST to ANY address that does not exist with its "not
+  // found" page and status 200 (seen on Production, 2026-12-14), so the
+  // status proves nothing here. The old route always answered in JSON.
+  const write = await api.post("/api/webinar", {
+    data: { email: "not-an-email" },
+    failOnStatusCode: false,
+  });
+  expect(write.headers()["content-type"]).toContain("text/html");
+});
 
 test("PG-017 the private pages say that they are switched off", async ({
   page,

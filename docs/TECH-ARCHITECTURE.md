@@ -93,7 +93,7 @@ There is **ONE approved shell**: the public shell — every page is wrapped in `
 | `POST /api/conversation`, `POST /api/conversation/arrival` (S6.3) | Save a seat; count one visit. 404 while off. Own-site requests only; Upstash limiter, **fails closed**; the server chooses the tags | Public | N/A | Copied: `src/lib/webinar-campaign` |
 | `/report` and `/report/login`, `/logout`, `/reset`, `/start-again` (S6.3) | The webinar's numbers, behind the one password | Password holder (D-70) | NO | Copied: `src/lib/webinar-campaign` |
 | `/report/webinar`, `/report/webinar/preview` (S6.3) | The webinar manager: write, preview, prepare Mailchimp, publish, switch off. The session is checked on the server before every read and action. The preview alone also allows `mcusercontent.com` pictures and Google Fonts (`next.config.ts`) | Password holder (D-70) | NO | Copied: `src/lib/webinar-campaign` |
-| `/webinar` (S6.3) | The retired page: `307` to `/`. `POST /api/webinar` is gone (404) | Public | NO | `next.config.ts` |
+| `/webinar` (S6.3) | The retired page: `307` to `/`. `/api/webinar` is gone (not found) | Public | NO | `next.config.ts` |
 
 File location and hidden navigation are not access control. Every protected request checks authentication and authorization at a trusted server or data boundary before returning protected data. Admin access requires a separate server-enforced role check. **That rule stands as the requirement; §3 and §5 now mark where the shipped code does not yet satisfy it.**
 
