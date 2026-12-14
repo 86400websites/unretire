@@ -955,9 +955,9 @@ never into a chat or a document.
 
 ### 11A — Now · 5 minutes
 
-- [ ] **11A.1 Wake the test database.** Open [supabase.com/dashboard](https://supabase.com/dashboard), click the project
+- [x] *(Done 2026-12-14.)* **11A.1 Wake the test database.** Open [supabase.com/dashboard](https://supabase.com/dashboard), click the project
       **unretire-test**, then **Restore project**. It takes a few minutes. Tell me "test is awake".
-- [ ] **11A.2 Stop the old webinar emails.** Mailchimp → **Campaigns** → filter **Scheduled**: pause everything named
+- [x] *(Done 2026-12-14. Your words: "i have removed all the old campaigns".)* **11A.2 Stop the old webinar emails.** Mailchimp → **Campaigns** → filter **Scheduled**: pause everything named
       `conv1-…` and everything for the November webinar. If they are still on, the last one goes out on
       **17 December at 09:00**.
 - [ ] **11A.3** Mailchimp → **Automations**: pause `conv1-01`, `conv1-02` and the one that starts on the tag

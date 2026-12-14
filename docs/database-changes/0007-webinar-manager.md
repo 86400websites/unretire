@@ -21,5 +21,5 @@ thirteen functions, nothing open to visitors, one switch row.
 
 | Environment | Date | Applied by | Verified how |
 |---|---|---|---|
-| TEST | _waiting: `unretire-test` was paused on 2026-12-14 (its host name does not resolve)_ | builder, `supabase-test` tools (the owner's yes of 2026-12-14, Gate 0 item 8) | |
+| TEST | 2026-12-14 (migration `20261214133728`) | builder, `supabase-test` tools (the owner's yes of 2026-12-14, Gate 0 item 8) | The check above answered **4, 13, 0, 1**. The eight function bodies have the same MD5 as the file. RLS on, no policy; no right left for `anon`, `authenticated` or `PUBLIC`. All 32 refusal lines of `supabase/sql/README.md` ("Verifying 004") refused; the `service_role` proof answered as written there, and a draft with another date was refused. Rolled back: no webinar, switched off |
 | PROD | | the owner, SQL Editor | builder, read-only tool, after the owner has run it (owner, 2026-12-14) |

@@ -17,5 +17,5 @@ Sprint **S6.3** (`docs/sprint-prompts/S6.3-webinar-system.md`, step 5).
 
 | Environment | Date | Applied by | Verified how |
 |---|---|---|---|
-| TEST | _waiting: `unretire-test` was paused on 2026-12-14 (its host name does not resolve)_ | builder, `supabase-test` tools (the owner's yes of 2026-12-14, Gate 0 item 8) | |
+| TEST | 2026-12-14 (migration `20261214133626`) | builder, `supabase-test` tools (the owner's yes of 2026-12-14, Gate 0 item 8) | The five function bodies have the same MD5 as the file. RLS on, no policy; no right left for `anon`, `authenticated` or `PUBLIC`; the older policies are unchanged. All 28 refusal lines of `supabase/sql/README.md` ("Verifying 003") refused; the `service_role` proof answered as written there. Rolled back: no row left |
 | PROD | | the owner, SQL Editor | builder, read-only tool, after the owner has run it (owner, 2026-12-14) |
