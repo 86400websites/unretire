@@ -977,15 +977,15 @@ never into a chat or a document.
 - [ ] **11B.3 Vercel** → project **unretire** → **Settings** → **Environment Variables**. Add these seven, each for
       **Production only**:
 
-  | Name | Value |
-  |---|---|
-  | `BF_REPORT_PASSWORD` | The password you already use for `/report`. It opens the report and the manager. Whoever has it can also send webinar emails |
-  | `BF_REPORT_SECRET` | New: 60 random letters and digits from a password generator. Nobody ever types it |
-  | `BF_REPORT_COLLECT` | `on` |
-  | `BF_WEBINAR_MANAGER` | `on` |
-  | `MAILCHIMP_AUDIENCE_ID` | The ID of the (Un)Retire audience, never Bouncing Forward's. Mailchimp → **Audience** → **More options** → **Audience settings** → "Audience ID" |
-  | `UPSTASH_REDIS_REST_URL` | The same as Bouncing Forward. [Upstash console](https://console.upstash.com) → the database → **Connect** → **REST** → the `HTTPS` address |
-  | `UPSTASH_REDIS_REST_TOKEN` | The token from the same Upstash page |
+  | Name | Type | Value |
+  |---|---|---|
+  | `BF_REPORT_PASSWORD` | Secret | Your `/report` password for the **live** site, 12 characters or more. Not the test password from 10.1a. It opens the report and the manager. Whoever has it can also send webinar emails |
+  | `BF_REPORT_SECRET` | Secret | New: 60 random letters and digits from a password generator. Nobody ever types it |
+  | `BF_REPORT_COLLECT` | Config | `on` |
+  | `BF_WEBINAR_MANAGER` | Config | `on` |
+  | `MAILCHIMP_AUDIENCE_ID` | Config | The ID of the (Un)Retire audience, never Bouncing Forward's. Mailchimp → **Audience** → **More options** → **Audience settings** → "Audience ID" |
+  | `UPSTASH_REDIS_REST_URL` | Config | The same as Bouncing Forward. [Upstash console](https://console.upstash.com) → the database → **Connect** → **REST** → the `HTTPS` address |
+  | `UPSTASH_REDIS_REST_TOKEN` | Secret | The token from the same Upstash page |
 
 - [ ] **11B.4** Merge the pull request on GitHub, then tell me "merged". I check the live site, without sending any form.
 - [ ] **11B.5 A first look.** `/conversation` says "not found", which is right. `/webinar` opens the home page.
