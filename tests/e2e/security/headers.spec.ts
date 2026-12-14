@@ -127,3 +127,36 @@ test("PR-005 — an API response is protected too, not just the pages", async ({
 
   expect(res.headers()["x-content-type-options"]).toBe("nosniff");
 });
+
+test("PR-005 — only the private email preview may load pictures and fonts for emails", async ({
+  api,
+}) => {
+  // S6.3. Without a login the preview answers with a redirect to /report. The
+  // policy is read from that first answer, so the redirect is not followed.
+  const EMAIL_ORIGINS = [
+    "https://mcusercontent.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com",
+  ];
+  const policyOf = async (path: string) => {
+    const res = await api.get(path, {
+      failOnStatusCode: false,
+      maxRedirects: 0,
+    });
+    return res.headers()["content-security-policy"] ?? "";
+  };
+
+  const preview = await policyOf("/report/webinar/preview");
+  for (const origin of EMAIL_ORIGINS) expect(preview).toContain(origin);
+  for (const directive of REQUIRED_CSP_DIRECTIVES) {
+    expect(preview).toContain(directive);
+  }
+
+  for (const path of ["/", "/report", "/report/webinar", "/conversation"]) {
+    const policy = await policyOf(path);
+    expect(policy, `${path} has a policy`).toContain("default-src 'self'");
+    for (const origin of EMAIL_ORIGINS) {
+      expect(policy, `${path} must not allow ${origin}`).not.toContain(origin);
+    }
+  }
+});
