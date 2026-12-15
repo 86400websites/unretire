@@ -751,6 +751,8 @@ setting (8.3), you can see every run in the Actions tab, and the two-minute test
 
 ## PART 9 — Webinar funnel · S6.1 (added 2026-11-14) · about 80 minutes of yours, in three sittings
 
+> **⛔ Retired on 2026-12-14 (S6.3). Nothing in this part is left to do. Go to Part 11.**
+
 > The funnel is being built in the branch `claude/s6.1-webinar-funnel`: one page (`/conversation`) with two
 > forms, the Mailchimp tags, three Segments, seven email drafts, and a tag that keeps buyers out of the last two
 > sales emails. **It is switched off on the live site** until you give it a start date. Every click you need is
@@ -808,6 +810,8 @@ No money moves: this is the test copy of the site and Stripe's test card. It pro
 ---
 
 ## PART 10 — Webinar report · S6.2 (added 2026-11-20) · a few minutes at a time
+
+> **⛔ Retired on 2026-12-14 (S6.3). Nothing in this part is left to do. Go to Part 11.**
 
 > The report is being built in the branch `claude/s6.2-webinar-report`: one private page, `/report`, with your
 > numbers for each webinar, and one fixed tracking link per platform for your team. Every click you need is in
@@ -941,6 +945,71 @@ Do this as runbook **§9.9**: after I tell you the live site is checked, **and**
 If a link opens a page that says "not found", the live sign-up page is switched off. Tell me.
 
 **After the webinar there is nothing to type into the report.** It counts by itself. For the next webinar, reset it again at that go-live; take a screenshot first if you want to keep the old numbers (runbook §16.7).
+
+---
+
+## PART 11 — The new webinar system · S6.3 (added 2026-12-14) · about 40 minutes
+
+These steps replace parts D1, D2 and D6 of `docs/WEBINAR-SYSTEM-COPY-GUIDE.md`. Values go into Supabase and Vercel only,
+never into a chat or a document.
+
+### 11A — Now · 5 minutes
+
+- [x] *(Done 2026-12-14.)* **11A.1 Wake the test database.** Open [supabase.com/dashboard](https://supabase.com/dashboard), click the project
+      **unretire-test**, then **Restore project**. It takes a few minutes. Tell me "test is awake".
+- [x] *(Done 2026-12-14. Your words: "i have removed all the old campaigns".)* **11A.2 Stop the old webinar emails.** Mailchimp → **Campaigns** → filter **Scheduled**: pause everything named
+      `conv1-…` and everything for the November webinar. If they are still on, the last one goes out on
+      **17 December at 09:00**.
+- [x] *(Done 2026-12-14. Your words: "i paused the old automations in mailchimp".)* **11A.3** Mailchimp → **Automations**: pause `conv1-01`, `conv1-02` and the one that starts on the tag
+      `webinar-nov4-1900`, if it is there. Delete nothing.
+- [ ] **11A.4** If you want to keep the old numbers, take a screenshot of `/report`.
+
+### 11B — When I say "ready to merge" · 30 minutes · in this order
+
+**Ready since 2026-12-14:** the independent review says APPROVE.
+
+- [x] *(Done 2026-12-14.)* **11B.1 The live database.** Supabase → project **unretire-prod** (not unretire-test) → **SQL Editor**. Open
+      [the two files](https://github.com/86400websites/unretire/tree/claude/s6.3-webinar-system/supabase/migrations) on
+      GitHub. Copy the whole of `0006_webinar_report.sql`, paste it, press **Run**. Then do the same with
+      `0007_webinar_manager.sql`. Run each one once.
+      - If Supabase warns that the query can delete something, run it anyway. The file only describes a later reset.
+      - If it says "already exists", stop and tell me. Nothing was changed.
+      - Never run a file that ends in `.down.sql`.
+- [x] *(Done 2026-12-14: checked, all correct.)* **11B.2** Tell me "database done". I check it, reading only.
+- [ ] **11B.3 Vercel** → project **unretire** → **Settings** → **Environment Variables**. Add these seven, each for
+      **Production only**:
+
+  | Name | Type | Value |
+  |---|---|---|
+  | `BF_REPORT_PASSWORD` | Secret | Your `/report` password for the **live** site, 12 characters or more. Not the test password from 10.1a. It opens the report and the manager. Whoever has it can also send webinar emails |
+  | `BF_REPORT_SECRET` | Secret | New: 60 random letters and digits from a password generator. Nobody ever types it |
+  | `BF_REPORT_COLLECT` | Config | `on` |
+  | `BF_WEBINAR_MANAGER` | Config | `on` |
+  | `MAILCHIMP_AUDIENCE_ID` | Config | The ID of the (Un)Retire audience, never Bouncing Forward's. Mailchimp → **Audience** → **More options** → **Audience settings** → "Audience ID" |
+  | `UPSTASH_REDIS_REST_URL` | Config | The same as Bouncing Forward. [Upstash console](https://console.upstash.com) → the database → **Connect** → **REST** → the `HTTPS` address |
+  | `UPSTASH_REDIS_REST_TOKEN` | Secret | The token from the same Upstash page |
+
+- [ ] **11B.4** Merge the pull request on GitHub, then tell me "merged". I check the live site, without sending any form.
+- [ ] **11B.5 A first look.** `/conversation` says "not found", which is right. `/webinar` opens the home page.
+      `/report` asks for your password, and **Manage the webinar** opens behind it.
+
+### 11C — Before your first real webinar
+
+- [ ] **11C.1** We talk about Mailchimp first: which people get which emails, and whether someone who had unsubscribed is
+      subscribed again when they save a seat (D-71).
+- [ ] **11C.2** Ask me to fix the one thing the review found: if a Vercel value is missing, the sign-up page shows a form that
+      cannot work (Known issue 75). I fix it in Bouncing Forward first, then copy it here.
+- [ ] **11C.3** Do the trial webinar with yourself: part E of `docs/WEBINAR-SYSTEM-COPY-GUIDE.md`. Part D4 has the Zoom
+      settings. It is the first proof of the emails, so tell nobody about it.
+- [ ] **11C.4** Tidy up when the new system has worked for a week. Vercel: the old `WEBINAR_…` values, `REPORT_PASSWORD` and
+      `REPORT_SECRET`. GitHub secrets: `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID` and `E2E_REPORT_PASSWORD`. **Keep**
+      `MAILCHIMP_API_KEY` and `MAILCHIMP_LIST_ID` in Vercel: the newsletter needs them.
+
+### If something goes wrong after the merge
+
+- Only the webinar is wrong: switch the webinar page off in the manager and tell me.
+- Payments, signing in or the whole site is broken: Vercel → **Deployments** → the last good Production one →
+  **Instant Rollback**. Then tell me. The new database tables can stay.
 
 ---
 

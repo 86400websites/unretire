@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { test, expect } from "../fixtures";
 import { grantFromSession } from "../../../src/app/api/stripe/webhook/route";
 import { DEFAULT_TIMEOUT_MS } from "../../../src/lib/mailchimp/client";
-import { CAMPAIGN } from "../../../src/lib/webinar/config";
+import { BUYER_TAG } from "../../../src/lib/mailchimp/tags";
 import { STRIPE_APP_ID } from "@/lib/stripe/checkout";
 
 /**
@@ -225,7 +225,7 @@ test.afterEach(() => {
 
 test.describe("IN-007 — a purchase marks the buyer in Mailchimp", () => {
   test("IN-007 a course purchase sends exactly one request: a tags-only POST naming purchased-course", async () => {
-    expect(CAMPAIGN.tags.purchased).toBe(PURCHASED);
+    expect(BUYER_TAG).toBe(PURCHASED);
     stubFetch(noContent);
     const admin = stubAdmin();
 

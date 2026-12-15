@@ -1,0 +1,24 @@
+{
+  "name": "(Un)Retire",
+  "tagline": "Reboot. Don’t Mute.",
+  "address": "https://www.unretireproject.com",
+  "otherHosts": ["unretireproject.com", "unretire.vercel.app"],
+  "replyTo": "info@unretireproject.com",
+  "logoUrl": "https://www.unretireproject.com/assets/unretire/logo-color.png",
+  "emailColours": {
+    "dark": "#232f3f",
+    "accent": "#d05d11",
+    "link": "#b14e0c",
+    "soft": "#fbf5f2",
+    "softBorder": "#f0dfd5"
+  },
+  "offerPage": "/learn/course",
+  "offerName": "(Un)Retire Course",
+  "buyerTag": "purchased-course",
+  "host": "Maher Kaddoura",
+  "timeZone": "Africa/Johannesburg",
+  "timeZoneLabel": "SAST",
+  "secondTimeZone": "Asia/Kolkata",
+  "secondTimeZoneLabel": "IST",
+  "newsletter": true
+}

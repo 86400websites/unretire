@@ -1,207 +1,133 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatOfferDeadline, getWebinar } from "@/lib/webinar/config";
-import { webinarState } from "@/lib/webinar/state";
-import { COPY, fill, splitAt } from "../copy";
+import { FadeIn, SlideUp } from "@/components/webinar/motion";
+import { ExternalCta, PrimaryCta } from "@/components/webinar/buttons";
+import { COPY } from "@/lib/webinar-campaign/copy";
+import {
+  withCampaignContext,
+  type CampaignContext,
+  type CampaignContextDeps,
+} from "@/lib/webinar-campaign/event-source";
+import {
+  buildReplayView,
+  replayMetadata,
+  type OfferView,
+} from "@/lib/webinar-campaign/view";
+import { Unavailable } from "../unavailable";
 
 /**
- * /conversation/replay — the recording, and the course offer under it.
- * Sprint S6.1.
+ * /conversation/replay — the W1 replay page (A1). Hidden from search,
+ * outside the sitemap and the navigation.
  *
- * RENDERED PER REQUEST, for the same reason as /conversation: the offer block
- * closes at an instant, not at a deployment.
- *
- *   dormant            → 404 (and no metadata).
- *   no replay address  → the site's standard coming-soon text. No offer.
- *   replay address set → a link to it, opened in a new tab.
- *     offer open       → the offer block: locked facts, the code when one is
- *                        set, the deadline, and a button to /learn/course.
- *     offer ended      → the offer-ended text. No code, no deadline.
- *     no deadline set  → no offer at all.
- *
- * The replay address is shown as a link and nothing else — it is never a
- * redirect target — which is why it may be on any https host. It opens in a
- * new tab with rel="noopener noreferrer": the page it leads to is not ours.
+ * Worked out on every request (A3), from the request's campaign
+ * (event-source.ts: event.ts and the settings, or in manager mode the
+ * Webinar Manager's published webinar): no start setting → 404; a wrong
+ * setting → the neutral "not available" page; otherwise "on its way" until
+ * a replay address is configured, then a button that opens the recording
+ * in a new tab. The offer block appears only while the replay is ready and
+ * the offer is open (the code, when set, and the deadline in SAST); from the
+ * exact deadline it says the offer has ended, with no code; with no offer
+ * configured there is no block.
  */
+
 export const dynamic = "force-dynamic";
 
-/**
- * The site's existing share image, named explicitly — a page that sets its own
- * `openGraph` drops the root layout's file-based one (see ../page.tsx).
- */
-const SHARE_IMAGE = {
-  url: "/opengraph-image.png",
-  width: 1200,
-  height: 630,
-  type: "image/png",
-};
-
-export function generateMetadata(): Metadata {
-  const state = webinarState(getWebinar(), new Date());
-  if (state.funnel === "dormant") return {};
-
-  const title = COPY.meta.replayTitle;
-  const description = COPY.meta.replayDescription;
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      url: "/conversation/replay",
-      siteName: COPY.brand,
-      type: "website",
-      images: [SHARE_IMAGE],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [SHARE_IMAGE],
-    },
-  };
+function contextDeps(): CampaignContextDeps {
+  return { env: process.env, fetch, now: () => new Date() };
 }
 
-function Check() {
-  return (
-    <span
-      className="text-[var(--ur-crimson)] mt-1 flex-shrink-0"
-      aria-hidden="true"
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M20 6 9 17l-5-5" />
-      </svg>
-    </span>
+export function generateMetadata(): Metadata | Promise<Metadata> {
+  return withCampaignContext(contextDeps(), (context) =>
+    replayMetadata(context.config),
   );
 }
 
 export default function ReplayPage() {
-  const webinar = getWebinar();
-  const state = webinarState(webinar, new Date());
-  if (state.funnel === "dormant" || !webinar.startsAt) notFound();
+  return withCampaignContext(contextDeps(), renderReplay);
+}
 
-  const replayUrl = state.replay === "available" ? webinar.replayUrl : null;
-  // The offer sits UNDER the replay: with no recording yet there is nothing
-  // to put it under, so the coming-soon state never shows one.
-  const offer = replayUrl ? state.offer : "none";
-  const codeSentence = webinar.offerCode
-    ? splitAt(COPY.replay.offer.code, "offer code")
-    : null;
+function renderReplay(context: CampaignContext) {
+  const view = buildReplayView(context.config, {
+    now: new Date(),
+    event: context.event,
+  });
+  if (view.kind === "dormant") notFound();
+  if (view.kind === "unavailable") return <Unavailable />;
 
+  const ready = view.replayUrl !== null;
   return (
-    <div
-      data-conv-state={state.funnel}
-      data-conv-starts-at={webinar.startsAt.toISOString()}
-      data-conv-offer-ends-at={webinar.offerEndsAt?.toISOString()}
-      data-conv-replay={state.replay}
-      data-conv-offer={offer}
-      data-conv-offer-code={webinar.offerCode ? "set" : "unset"}
-    >
-      <section className="bg-white">
-        <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 text-center">
-          {!replayUrl && (
-            <p className="eyebrow mb-6">{COPY.replay.comingSoon.eyebrow}</p>
-          )}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl leading-[1.08]">
-            {COPY.replay.title}
-          </h1>
-          <span className="rule mt-7 mb-7 mx-auto" aria-hidden="true" />
-          {replayUrl ? (
-            <>
-              <p className="lede max-w-[46ch] mx-auto mb-9">
-                {COPY.replay.available.intro}
-              </p>
-              <a
-                href={replayUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-crimson"
-              >
-                {COPY.replay.available.link}
-              </a>
-            </>
-          ) : (
-            <>
-              <p className="lede max-w-[46ch] mx-auto mb-9">
-                {COPY.replay.comingSoon.body}
-              </p>
-              <Link href="/practice" className="btn btn-crimson">
-                {COPY.replay.comingSoon.link}
-              </Link>
-            </>
-          )}
-        </div>
-      </section>
-
-      {offer === "open" && webinar.offerEndsAt && (
-        <section className="bg-[var(--ur-warm)] border-t border-[var(--ur-border)]">
-          <div className="max-w-2xl mx-auto px-5 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-            <div className="text-center mb-9">
-              <h2 className="text-3xl sm:text-4xl">
-                {COPY.replay.offer.heading}
-              </h2>
-              <span className="rule mt-6 mx-auto" aria-hidden="true" />
-            </div>
-            <div className="card p-8 sm:p-10">
-              <h3 className="text-2xl mb-5">{COPY.replay.offer.course}</h3>
-              <ul className="space-y-3 mb-6">
-                {COPY.replay.offer.facts.map((fact) => (
-                  <li key={fact} className="flex items-start gap-3">
-                    <Check />
-                    <span className="prose-body">{fact}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="font-bold text-xl text-[var(--ur-navy)] leading-snug mb-6">
-                {COPY.replay.offer.price}
-              </p>
-              {codeSentence && (
-                <p className="prose-body mb-2">
-                  {codeSentence[0]}
-                  <strong className="font-bold text-[var(--ur-ink)]">
-                    {webinar.offerCode}
-                  </strong>
-                  {codeSentence[1]}
-                </p>
-              )}
-              <p className="prose-body mb-7">
-                {fill(COPY.replay.offer.deadline, {
-                  "offer deadline": formatOfferDeadline(
-                    webinar.offerEndsAt,
-                    COPY.timeZoneLabel,
-                  ),
-                })}
-              </p>
-              <Link href="/learn/course" className="btn btn-crimson">
-                {COPY.replay.offer.button}
-              </Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {offer === "ended" && (
-        <section className="bg-[var(--ur-warm)] border-t border-[var(--ur-border)]">
-          <div className="max-w-2xl mx-auto px-5 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 text-center">
-            <p className="font-bold text-xl sm:text-2xl text-[var(--ur-navy)] leading-snug mb-7">
-              {COPY.replay.offerEnded.text}
+    <section className="bg-muted">
+      <div className="mx-auto max-w-3xl px-5 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <SlideUp>
+          {view.eyebrow ? (
+            <p className="bg-card text-brand-accent-text ring-border inline-flex rounded-full px-3 py-1 text-xs font-bold tracking-[0.08em] uppercase ring-1">
+              {view.eyebrow}
             </p>
-            <Link href="/learn/course" className="btn btn-outline">
-              {COPY.replay.offerEnded.link}
-            </Link>
-          </div>
-        </section>
-      )}
+          ) : null}
+          <h1 className="mt-4 text-4xl leading-tight font-extrabold first:mt-0 sm:text-5xl">
+            {ready ? COPY.replay.readyHeading : COPY.replay.pendingHeading}
+          </h1>
+          <p className="mt-5 text-lg leading-relaxed font-semibold">
+            {view.headline}
+          </p>
+          <p className="text-muted-foreground mt-3 text-lg leading-relaxed">
+            {ready ? COPY.replay.readyBody : COPY.replay.pendingBody}
+          </p>
+          {view.replayUrl ? (
+            <div className="mt-8">
+              <ExternalCta href={view.replayUrl} label={COPY.replay.readyCta} />
+            </div>
+          ) : null}
+        </SlideUp>
+        {view.offer ? (
+          <FadeIn className="mt-10">
+            <Offer offer={view.offer} />
+          </FadeIn>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function Offer({ offer }: { offer: OfferView }) {
+  if (offer.state === "ended") {
+    return (
+      <div className="border-border bg-card rounded-xl border p-6 sm:p-8">
+        <h2 className="text-2xl leading-tight font-extrabold sm:text-3xl">
+          {COPY.replay.offerEndedHeading}
+        </h2>
+        <p className="text-muted-foreground mt-3 leading-relaxed">
+          {COPY.replay.offerEndedBody}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="border-brand-accent bg-card rounded-xl border-2 p-6 sm:p-8">
+      <p className="text-brand-accent-text text-xs font-bold tracking-[0.08em] uppercase">
+        {COPY.replay.offerEyebrow}
+      </p>
+      <h2 className="mt-3 text-2xl leading-tight font-extrabold sm:text-3xl">
+        {offer.heading}
+      </h2>
+      <p className="text-muted-foreground mt-3 leading-relaxed">{offer.body}</p>
+      {offer.code ? (
+        <div className="mt-5">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-semibold">
+            <span>{COPY.replay.offerCodeLabel}</span>
+            <span className="bg-muted rounded-md px-3 py-1 font-[family-name:var(--font-display)] text-lg font-bold tracking-[0.08em] break-all select-all">
+              {offer.code}
+            </span>
+          </p>
+          <p className="text-muted-foreground mt-2 text-sm">
+            {COPY.replay.offerCodeHint}
+          </p>
+        </div>
+      ) : null}
+      <p className="mt-5 leading-relaxed font-semibold">{offer.deadline}</p>
+      <div className="mt-6">
+        <PrimaryCta href={offer.href} label={offer.cta} />
+      </div>
     </div>
   );
 }
